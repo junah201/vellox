@@ -3,8 +3,8 @@ import enum
 import logging
 from io import BytesIO
 
-from vellox.types import ASGI, Message, Scope, Response
 from vellox.exceptions import UnexpectedMessage
+from vellox.types import ASGI, Message, Response, Scope
 
 
 class HTTPCycleState(enum.Enum):

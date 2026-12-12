@@ -2,14 +2,13 @@ import logging
 from contextlib import asynccontextmanager
 
 import pytest
-
-from vellox import Vellox
-from vellox.exceptions import LifespanFailure
-
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from starlette.applications import Starlette
 from starlette.routing import Route
+
+from vellox import Vellox
+from vellox.exceptions import LifespanFailure
 
 
 @pytest.mark.parametrize(
@@ -166,7 +165,7 @@ def test_lifespan_error(mock_flask_request, lifespan, caplog) -> None:
             while True:
                 message = await receive()
                 if message["type"] == "lifespan.startup":
-                    raise Exception("error")
+                    raise RuntimeError("error")
         else:
             await send(
                 {

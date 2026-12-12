@@ -1,27 +1,27 @@
+from __future__ import annotations
+
 import logging
-from itertools import chain
 from contextlib import ExitStack
-from typing import List, Optional, Type
+from itertools import chain
 
 import flask
 
-from vellox.protocols import HTTPCycle, LifespanCycle
-from vellox.handlers import GCP
 from vellox.exceptions import ConfigurationError
+from vellox.handlers import GCP
+from vellox.protocols import HTTPCycle, LifespanCycle
 from vellox.types import (
     ASGI,
-    LifespanMode,
     Config,
     Handler,
+    LifespanMode,
 )
-
 
 logger = logging.getLogger("vellox")
 
 
-HANDLERS: List[Type[Handler]] = [GCP]
+HANDLERS: list[type[Handler]] = [GCP]
 
-DEFAULT_TEXT_MIME_TYPES: List[str] = [
+DEFAULT_TEXT_MIME_TYPES: list[str] = [
     "text/",
     "application/json",
     "application/javascript",
@@ -37,9 +37,9 @@ class Vellox:
         app: ASGI,
         lifespan: LifespanMode = "auto",
         base_path: str = "/",
-        custom_handlers: Optional[List[Type[Handler]]] = None,
-        text_mime_types: Optional[List[str]] = None,
-        exclude_headers: Optional[List[str]] = None,
+        custom_handlers: list[type[Handler]] | None = None,
+        text_mime_types: list[str] | None = None,
+        exclude_headers: list[str] | None = None,
     ) -> None:
         if lifespan not in ("auto", "on", "off"):
             raise ConfigurationError(

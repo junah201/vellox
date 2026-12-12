@@ -6,8 +6,8 @@ from vellox.handlers.utils import (
     strip_path,
 )
 from vellox.types import (
-    Response,
     Config,
+    Response,
     Scope,
 )
 
