@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 import asyncio
 import enum
 import logging
 from types import TracebackType
-from typing import Optional, Type
 
 from vellox.exceptions import LifespanFailure, LifespanUnsupported, UnexpectedMessage
 from vellox.types import ASGI, LifespanMode, Message
@@ -56,7 +57,7 @@ class LifespanCycle:
         self.app = app
         self.lifespan = lifespan
         self.state: LifespanCycleState = LifespanCycleState.CONNECTING
-        self.exception: Optional[BaseException] = None
+        self.exception: BaseException | None = None
         try:
             self.loop = asyncio.get_running_loop()
         except RuntimeError:
@@ -74,9 +75,9 @@ class LifespanCycle:
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc_value: Optional[BaseException],
-        traceback: Optional[TracebackType],
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
     ) -> None:
         """Runs the event loop for application shutdown."""
         self.loop.run_until_complete(self.shutdown())

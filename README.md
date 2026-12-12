@@ -22,6 +22,7 @@ pip install vellox
 ```python
 from vellox import Vellox
 
+
 async def app(scope, receive, send):
     await send(
         {
@@ -34,6 +35,7 @@ async def app(scope, receive, send):
 
 
 vellox = Vellox(app=app, lifespan="off")
+
 
 def handler(request):
     return vellox(request)
@@ -57,7 +59,9 @@ def read_root():
 def read_item(item_id: int, q: str = None):
     return {"item_id": item_id, "q": q}
 
+
 vellox = Vellox(app=app, lifespan="off")
+
 
 def handler(request):
     return vellox(request)

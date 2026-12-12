@@ -1,5 +1,5 @@
-import pytest
 import flask
+import pytest
 
 
 @pytest.fixture

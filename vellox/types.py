@@ -1,21 +1,20 @@
 from __future__ import annotations
 
 from typing import (
-    List,
     Any,
-    Union,
-    Sequence,
-    MutableMapping,
     Awaitable,
     Callable,
+    List,
     Literal,
+    MutableMapping,
     Protocol,
+    Sequence,
     TypedDict,
+    Union,
 )
-from typing_extensions import TypeAlias
 
 import flask
-
+from typing_extensions import TypeAlias
 
 QueryParams: TypeAlias = MutableMapping[str, Union[str, Sequence[str]]]
 
@@ -41,8 +40,8 @@ class Response(TypedDict):
 
 class Config(TypedDict):
     base_path: str
-    text_mime_types: List[str]
-    exclude_headers: List[str]
+    text_mime_types: list[str]
+    exclude_headers: list[str]
 
 
 class Handler(Protocol):

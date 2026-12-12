@@ -1,4 +1,6 @@
-from typing import Any, Dict, List, Tuple
+from __future__ import annotations
+
+from typing import Any
 from urllib.parse import unquote
 
 import flask
@@ -6,7 +8,7 @@ import flask
 from vellox.types import Config
 
 
-def get_server_and_port(request: flask.Request) -> Tuple[str, int]:
+def get_server_and_port(request: flask.Request) -> tuple[str, int]:
     server_name = request.headers.get("host", "vellox")
     server_port = 80
     server = (server_name, int(server_port))
@@ -28,8 +30,8 @@ def strip_path(path: str, *, base_path: str) -> str:
 
 
 def handle_exclude_headers(
-    headers: List[Tuple[bytes, bytes]], config: Config
-) -> Dict[str, Any]:
+    headers: list[tuple[bytes, bytes]], config: Config
+) -> dict[str, Any]:
     finalized_headers = {}
     for h in headers:
         header_key, header_value = h
