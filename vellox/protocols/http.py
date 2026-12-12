@@ -3,6 +3,7 @@ import enum
 import logging
 from io import BytesIO
 
+from vellox.event_loop import get_event_loop
 from vellox.exceptions import UnexpectedMessage
 from vellox.types import ASGI, Message, Response, Scope
 
@@ -32,6 +33,7 @@ class HTTPCycle:
         self.buffer = BytesIO()
         self.state = HTTPCycleState.REQUEST
         self.logger = logging.getLogger("vellox.http")
+        self.loop = get_event_loop()
         self.app_queue: asyncio.Queue[Message] = asyncio.Queue()
         self.app_queue.put_nowait(
             {
@@ -43,13 +45,8 @@ class HTTPCycle:
 
     def __call__(self, app: ASGI) -> Response:
         asgi_instance = self.run(app)
-        try:
-            loop = asyncio.get_event_loop()
-        except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-        asgi_task = loop.create_task(asgi_instance)
-        loop.run_until_complete(asgi_task)
+        asgi_task = self.loop.create_task(asgi_instance)
+        self.loop.run_until_complete(asgi_task)
 
         return {
             "status": self.status,
