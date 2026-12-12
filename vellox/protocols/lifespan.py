@@ -5,6 +5,7 @@ import enum
 import logging
 from types import TracebackType
 
+from vellox.event_loop import get_event_loop
 from vellox.exceptions import LifespanFailure, LifespanUnsupported, UnexpectedMessage
 from vellox.types import ASGI, LifespanMode, Message
 
@@ -58,11 +59,7 @@ class LifespanCycle:
         self.lifespan = lifespan
         self.state: LifespanCycleState = LifespanCycleState.CONNECTING
         self.exception: BaseException | None = None
-        try:
-            self.loop = asyncio.get_running_loop()
-        except RuntimeError:
-            self.loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(self.loop)
+        self.loop = get_event_loop()
         self.app_queue: asyncio.Queue[Message] = asyncio.Queue()
         self.startup_event: asyncio.Event = asyncio.Event()
         self.shutdown_event: asyncio.Event = asyncio.Event()
