@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
 from urllib.parse import unquote
 
 import flask
@@ -31,14 +30,13 @@ def strip_path(path: str, *, base_path: str) -> str:
 
 def handle_exclude_headers(
     headers: list[tuple[bytes, bytes]], config: Config
-) -> dict[str, Any]:
-    finalized_headers = {}
-    for h in headers:
-        header_key, header_value = h
+) -> list[tuple[str, str]]:
+    finalized_headers = []
+    for header_key, header_value in headers:
         header_key = header_key.decode()
         header_value = header_value.decode()
-        if header_key in config["exclude_headers"]:
+        if header_key.lower() in config["exclude_headers"]:
             continue
-        finalized_headers[header_key] = header_value
+        finalized_headers.append((header_key, header_value))
 
     return finalized_headers
