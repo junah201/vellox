@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from urllib.parse import unquote
-
 import flask
 
 from vellox.types import Config
@@ -16,6 +14,11 @@ def get_server_and_port(request: flask.Request) -> tuple[str, int]:
 
 
 def strip_path(path: str, *, base_path: str) -> str:
+    """Return the ASGI ``path``: the request path without ``base_path``.
+
+    ``path`` must already be percent-decoded (as ``flask.Request.path`` is),
+    so it is not decoded again here.
+    """
     if not path:
         return "/"
 
@@ -25,7 +28,7 @@ def strip_path(path: str, *, base_path: str) -> str:
         if path.startswith(base_path):
             path = path[len(base_path) :]
 
-    return unquote(path)
+    return path
 
 
 def handle_exclude_headers(
