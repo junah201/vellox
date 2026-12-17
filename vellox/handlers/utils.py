@@ -33,10 +33,11 @@ def strip_path(path: str, *, base_path: str) -> str:
 def handle_exclude_headers(
     headers: list[tuple[bytes, bytes]], config: Config
 ) -> list[tuple[str, str]]:
+    # WSGI writes header strings as latin-1 bytes (PEP 3333).
     finalized_headers = []
     for header_key, header_value in headers:
-        header_key = header_key.decode()
-        header_value = header_value.decode()
+        header_key = header_key.decode("latin-1")
+        header_value = header_value.decode("latin-1")
         if header_key.lower() in config["exclude_headers"]:
             continue
         finalized_headers.append((header_key, header_value))

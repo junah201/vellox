@@ -43,8 +43,9 @@ class GCP:
             "type": "http",
             "http_version": "1.1",
             "method": self.request.method,
+            # WSGI passes header bytes as latin-1 strings (PEP 3333).
             "headers": [
-                [k.lower().encode(), v.encode()]
+                [k.lower().encode("latin-1"), v.encode("latin-1")]
                 for k, v in dict(self.request.headers).items()
             ],
             "path": strip_path(
