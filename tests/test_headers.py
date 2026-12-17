@@ -56,6 +56,43 @@ def test_repeated_headers_keep_their_order():
     assert response.headers["Content-Type"] == "text/plain"
 
 
+NON_ASCII_VALUES = [
+    pytest.param("café".encode(), id="utf8-latin"),
+    pytest.param("한글".encode(), id="utf8-hangul"),
+    pytest.param(b"caf\xe9", id="latin1"),
+    pytest.param(b"\xff\xfe", id="invalid-utf8"),
+]
+
+
+@pytest.mark.parametrize("sent", NON_ASCII_VALUES)
+def test_non_ascii_request_header_reaches_app_unchanged(sent):
+    received = {}
+
+    async def app(scope, receive, send):
+        received.update(dict(scope["headers"]))
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    # A WSGI server passes header bytes to the app as latin-1 strings (PEP 3333).
+    request = flask.Request.from_values(
+        path="/", headers={"X-Name": sent.decode("latin-1")}
+    )
+    Vellox(app, lifespan="off")(request)
+
+    assert received[b"x-name"] == sent
+
+
+@pytest.mark.parametrize("sent", NON_ASCII_VALUES)
+def test_non_ascii_response_header_reaches_client_unchanged(sent):
+    app = make_app([(b"x-name", sent)])
+
+    response = call(app)
+
+    assert response.status_code == 200
+    # A WSGI server encodes header strings as latin-1 to write them (PEP 3333).
+    assert response.headers["X-Name"].encode("latin-1") == sent
+
+
 @pytest.mark.parametrize("header_name", [b"x-secret", b"X-Secret"])
 def test_exclude_headers_removes_every_occurrence(header_name):
     app = make_app(
