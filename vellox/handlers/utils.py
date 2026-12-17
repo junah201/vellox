@@ -25,8 +25,7 @@ def strip_path(path: str, *, base_path: str) -> str:
     if base_path and base_path != "/":
         if not base_path.startswith("/"):
             base_path = f"/{base_path}"
-        if path.startswith(base_path):
-            path = path[len(base_path) :]
+        path = path.removeprefix(base_path)
 
     return path
 
