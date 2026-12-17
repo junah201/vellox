@@ -1,24 +1,13 @@
 from __future__ import annotations
 
-from typing import (
-    Any,
-    Awaitable,
-    Callable,
-    List,
-    Literal,
-    MutableMapping,
-    Protocol,
-    Sequence,
-    TypedDict,
-    Union,
-)
+from collections.abc import Awaitable, Callable, MutableMapping, Sequence
+from typing import Any, Literal, Protocol, TypeAlias, TypedDict
 
 import flask
-from typing_extensions import TypeAlias
 
-QueryParams: TypeAlias = MutableMapping[str, Union[str, Sequence[str]]]
+QueryParams: TypeAlias = MutableMapping[str, str | Sequence[str]]
 
-Headers: TypeAlias = List[List[bytes]]
+Headers: TypeAlias = list[list[bytes]]
 Message: TypeAlias = MutableMapping[str, Any]
 Scope: TypeAlias = MutableMapping[str, Any]
 Receive: TypeAlias = Callable[[], Awaitable[Message]]

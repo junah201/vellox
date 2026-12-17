@@ -9,7 +9,7 @@ Vellox is an adapter for running [ASGI](https://asgi.readthedocs.io/en/latest) a
 
 ## Requirements
 
-Python 3.8+
+Python 3.10+
 
 ## Installation
 
