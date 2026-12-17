@@ -1,3 +1,4 @@
+import flask
 import pytest
 
 from vellox import Vellox
@@ -31,3 +32,16 @@ def test_invalid_options(arguments, message):
         Vellox(app, **arguments)
 
     assert str(exc.value) == message
+
+
+def test_handler_method_handles_request():
+    async def ok_app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    handler = Vellox(ok_app, lifespan="off")
+
+    response = handler.handler(flask.Request.from_values(path="/"))
+
+    assert response.status_code == 200
+    assert response.get_data() == b"ok"
