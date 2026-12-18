@@ -66,3 +66,9 @@ vellox = Vellox(app=app, lifespan="off")
 def handler(request):
     return vellox(request)
 ```
+
+## Acknowledgements
+
+Vellox is a fork of [Mangum](https://github.com/Kludex/mangum), an ASGI adapter for AWS Lambda created by Jordan Eremieff.
+
+The commit history up to and including [`6086c26`](https://github.com/junah201/vellox/commit/6086c26) comes from Mangum. Issue and pull request numbers in those commit messages refer to [Kludex/mangum](https://github.com/Kludex/mangum), not to this repository. For example, `#277` in those commits means [Kludex/mangum#277](https://github.com/Kludex/mangum/pull/277).
