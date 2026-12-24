@@ -1,12 +1,8 @@
 # HTTP
 
-## Configuring binary responses
+## Response bodies
 
-Binary responses are determined using the `Content-Type` and `Content-Encoding` headers from the event request and a list of text MIME types.
-
-### Compression
-
-If the `Content-Encoding` header is set to `gzip` or `br`, then a binary response will be returned regardless of MIME type.
+Response bodies are passed to Flask as the bytes the application sent, whatever their `Content-Type` or `Content-Encoding`. Binary and compressed responses need no configuration.
 
 ## Header encoding
 

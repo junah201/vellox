@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import warnings
 from contextlib import ExitStack
 from itertools import chain
 
@@ -44,6 +45,14 @@ class Vellox:
         if lifespan not in ("auto", "on", "off"):
             raise ConfigurationError(
                 "Invalid argument supplied for `lifespan`. Choices are: auto|on|off"
+            )
+
+        if text_mime_types is not None:
+            warnings.warn(
+                "`text_mime_types` has no effect on responses and will be removed in "
+                "a future release.",
+                DeprecationWarning,
+                stacklevel=2,
             )
 
         self.app = app

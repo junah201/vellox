@@ -8,12 +8,13 @@ handler = Vellox(
     lifespan="auto",
     base_path="/",
     custom_handlers=None,
-    text_mime_types=None,
     exclude_headers=None
 )
 ```
 
 All arguments are optional.
+
+**Deprecated:** `text_mime_types` has no effect on responses and will be removed in a future release. Passing it emits a `DeprecationWarning`.
 
 ## Configuring an adapter instance
 
