@@ -1,3 +1,5 @@
+import warnings
+
 import flask
 import pytest
 
@@ -32,6 +34,22 @@ def test_invalid_options(arguments, message):
         Vellox(app, **arguments)
 
     assert str(exc.value) == message
+
+
+@pytest.mark.parametrize("text_mime_types", [["text/"], []])
+def test_text_mime_types_is_deprecated(text_mime_types):
+    with pytest.warns(DeprecationWarning, match="text_mime_types") as record:
+        Vellox(app, text_mime_types=text_mime_types)
+
+    assert len(record) == 1
+    # The warning points at the caller, not at vellox itself.
+    assert record[0].filename == __file__
+
+
+def test_default_settings_do_not_warn():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        Vellox(app)
 
 
 def test_handler_method_handles_request():
