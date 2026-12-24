@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import warnings
+from collections.abc import Callable
 from contextlib import ExitStack
 from itertools import chain
 
@@ -77,6 +78,13 @@ class Vellox:
         )  # pragma: no cover
 
     def handler(self, request: flask.Request) -> flask.Response:
+        warnings.warn(
+            "`Vellox.handler()` is deprecated and will be removed in a future "
+            "release. Call the instance directly, or create the function's entry "
+            "point with `vellox.entrypoint()`.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         return self.__call__(request)
 
     def __call__(self, request: flask.Request) -> flask.Response:
@@ -92,3 +100,28 @@ class Vellox:
             return handler(http_response)
 
         assert False, "unreachable"  # pragma: no cover
+
+
+def entrypoint(
+    app: ASGI,
+    *,
+    lifespan: LifespanMode = "auto",
+    base_path: str = "/",
+    custom_handlers: list[type[Handler]] | None = None,
+    exclude_headers: list[str] | None = None,
+) -> Callable[[flask.Request], flask.Response]:
+    """Create a Cloud Functions entry point for an ASGI application."""
+    adapter = Vellox(
+        app,
+        lifespan=lifespan,
+        base_path=base_path,
+        custom_handlers=custom_handlers,
+        exclude_headers=exclude_headers,
+    )
+
+    # functions-framework rejects targets that are not plain functions, such as
+    # Vellox instances and bound methods.
+    def handler(request: flask.Request) -> flask.Response:
+        return adapter(request)
+
+    return handler

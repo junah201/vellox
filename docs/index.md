@@ -30,7 +30,7 @@ pip install vellox
 ## Example
 
 ```python
-from vellox import Vellox
+from vellox import entrypoint
 
 async def app(scope, receive, send):
     await send(
@@ -43,17 +43,14 @@ async def app(scope, receive, send):
     await send({"type": "http.response.body", "body": b"Hello, world!"})
 
 
-vellox = Vellox(app=app, lifespan="off")
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app, lifespan="off")
 ```
 
 Or using a framework:
 
 ```python
 from fastapi import FastAPI
-from vellox import Vellox
+from vellox import entrypoint
 
 app = FastAPI()
 
@@ -67,8 +64,5 @@ def read_root():
 def read_item(item_id: int, q: str = None):
     return {"item_id": item_id, "q": q}
 
-vellox = Vellox(app=app, lifespan="off")
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app, lifespan="off")
 ```

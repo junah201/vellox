@@ -1,3 +1,3 @@
-from vellox.adapter import Vellox
+from vellox.adapter import Vellox, entrypoint
 
-__all__ = ["Vellox"]
+__all__ = ["Vellox", "entrypoint"]

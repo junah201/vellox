@@ -52,14 +52,17 @@ def test_default_settings_do_not_warn():
         Vellox(app)
 
 
-def test_handler_method_handles_request():
+def test_handler_method_is_deprecated_but_handles_request():
     async def ok_app(scope, receive, send):
         await send({"type": "http.response.start", "status": 200, "headers": []})
         await send({"type": "http.response.body", "body": b"ok"})
 
     handler = Vellox(ok_app, lifespan="off")
 
-    response = handler.handler(flask.Request.from_values(path="/"))
+    with pytest.warns(DeprecationWarning, match="entrypoint") as record:
+        response = handler.handler(flask.Request.from_values(path="/"))
+
+    assert record[0].filename == __file__
 
     assert response.status_code == 200
     assert response.get_data() == b"ok"

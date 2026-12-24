@@ -3,7 +3,7 @@
 Vellox supports the ASGI [Lifespan](https://asgi.readthedocs.io/en/latest/specs/lifespan.html) protocol. This allows applications to define lifespan startup and shutdown event handlers.
 
 ```python
-from vellox import Vellox
+from vellox import entrypoint
 from fastapi import FastAPI
 
 app = FastAPI()
@@ -23,10 +23,7 @@ async def shutdown_event():
 def read_root():
     return {"Hello": "World"}
 
-vellox = Vellox(app, lifespan="auto")
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app, lifespan="auto")
 ```
 
 ## Configuring Lifespan events
