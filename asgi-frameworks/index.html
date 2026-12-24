@@ -819,7 +819,7 @@
 <p>Let's invent an API for a non-existent microframework to demonstrate things further. This could represent <em>any</em> ASGI framework application:</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">vellox.adapter</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">framework</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">framework</span><span class="o">.</span><span class="n">applications</span><span class="o">.</span><span class="n">Application</span><span class="p">()</span>
 
@@ -829,10 +829,7 @@
     <span class="k">return</span> <span class="p">{</span><span class="s2">"hi"</span><span class="p">:</span> <span class="s2">"there"</span><span class="p">}</span>
 
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </code></pre></div>
 
 <p>None of the framework details are important here. The routing decorator, request parameter, and return value of the endpoint method could be anything. The <code>app</code> instance will be a valid <code>app</code> parameter for Vellox so long as the framework exposes an ASGI-compatible interface:</p>
@@ -852,7 +849,7 @@
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">starlette.applications</span><span class="w"> </span><span class="kn">import</span> <span class="n">Starlette</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">starlette.responses</span><span class="w"> </span><span class="kn">import</span> <span class="n">JSONResponse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">starlette.routing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Route</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">homepage</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
@@ -866,16 +863,13 @@
 </code></pre></div>
 
 <p>Then wrap it using Vellox:</p>
-<div class="codehilite"><pre><span></span><code><span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<div class="codehilite"><pre><span></span><code><span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </code></pre></div>
 
 <h3 id="fastapi">FastAPI</h3>
 <p><a href="https://fastapi.tiangolo.com/">FastAPI</a> is a modern, fast (high-performance), web framework for building APIs with Python based on standard Python type hints.</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi</span><span class="w"> </span><span class="kn">import</span> <span class="n">FastAPI</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
 
@@ -889,15 +883,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">read_item</span><span class="p">(</span><span class="n">item_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">q</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"item_id"</span><span class="p">:</span> <span class="n">item_id</span><span class="p">,</span> <span class="s2">"q"</span><span class="p">:</span> <span class="n">q</span><span class="p">}</span>
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </code></pre></div>
 
 <h3 id="responder">Responder</h3>
 <p><a href="https://responder.readthedocs.io/en/latest">Responder</a> is a familiar HTTP Service Framework for Python, powered by Starlette. The <code>static_dir</code> and <code>templates_dir</code> parameters must be set to none to disable Responder's automatic directory creation behaviour because <a href="https://cloud.google.com/functions">GCP Cloud Functions</a> is a read-only file system - see the <a href="https://vellox.junah.dev/asgi-frameworks/#limitations">limitations</a> section for more details.</p>
-<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">responder</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">responder</span><span class="o">.</span><span class="n">API</span><span class="p">(</span><span class="n">static_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">templates_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -908,17 +899,14 @@
     <span class="n">resp</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">greeting</span><span class="si">}</span><span class="s2">, world!"</span>
 
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </code></pre></div>
 
 <p>The adapter usage for both FastAPI and Responder is the same as Starlette. However, this may be expected because they are built on Starlette - what about other frameworks?</p>
 <h3 id="quart">Quart</h3>
 <p><a href="https://pgjones.gitlab.io/quart/">Quart</a> is a Python ASGI web microframework. It is intended to provide the easiest way to use asyncio functionality in a web context, especially with existing Flask apps. This is possible as the Quart API is a superset of the Flask API.</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">quart</span><span class="w"> </span><span class="kn">import</span> <span class="n">Quart</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">Quart</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
@@ -927,17 +915,14 @@
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">hello</span><span class="p">():</span>
     <span class="k">return</span> <span class="s2">"hello world!"</span>
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </code></pre></div>
 
 <h3 id="sanic">Sanic</h3>
 <p><a href="https://github.com/huge-success/sanic">Sanic</a> is a Python web server and web framework that's written to go fast. It allows the usage of the async/await syntax added in Python 3.5, which makes your code non-blocking and speedy.</p>
 <div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">sanic</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sanic</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sanic.response</span><span class="w"> </span><span class="kn">import</span> <span class="n">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">Sanic</span><span class="p">()</span>
 
@@ -947,10 +932,7 @@
     <span class="k">return</span> <span class="n">json</span><span class="p">({</span><span class="s2">"hello"</span><span class="p">:</span> <span class="s2">"world"</span><span class="p">})</span>
 
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">app</span><span class="p">)</span>
 </code></pre></div>
 
 <h3 id="django">Django</h3>
@@ -958,17 +940,14 @@
 <p>It started introducing ASGI support in version <a href="https://docs.djangoproject.com/en/3.0/releases/3.0/#asgi-support">3.0</a>. Certain async capabilities are not yet implemented and planned for future releases, however it can still be used with Vellox and other ASGI applications at the outer application level.</p>
 <div class="codehilite"><pre><span></span><code><span class="c1"># asgi.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">django.core.asgi</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_asgi_application</span>
 
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"DJANGO_SETTINGS_MODULE"</span><span class="p">,</span> <span class="s2">"app.settings"</span><span class="p">)</span>
 
 <span class="n">application</span> <span class="o">=</span> <span class="n">get_asgi_application</span><span class="p">()</span>
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">lifespan</span><span class="o">=</span><span class="s2">"off"</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">application</span><span class="p">,</span> <span class="n">lifespan</span><span class="o">=</span><span class="s2">"off"</span><span class="p">)</span>
 </code></pre></div>
 
 <p>This example looks a bit different than the others because it is based on Django's standard project configuration, but the ASGI behaviour is the same.</p>
@@ -980,7 +959,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">django</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">channels.routing</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_default_application</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">asgiref.compatibility</span><span class="w"> </span><span class="kn">import</span> <span class="n">guarantee_single_callable</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Vellox</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">vellox</span><span class="w"> </span><span class="kn">import</span> <span class="n">entrypoint</span>
 
 
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"DJANGO_SETTINGS_MODULE"</span><span class="p">,</span> <span class="s2">"project.settings"</span><span class="p">)</span>
@@ -989,10 +968,7 @@
 
 <span class="n">wrapped_application</span> <span class="o">=</span> <span class="n">guarantee_single_callable</span><span class="p">(</span><span class="n">application</span><span class="p">)</span>
 
-<span class="n">vellox</span> <span class="o">=</span> <span class="n">Vellox</span><span class="p">(</span><span class="n">wrapped_application</span><span class="p">,</span> <span class="n">lifespan</span><span class="o">=</span><span class="s2">"off"</span><span class="p">)</span>
-
-<span class="k">def</span><span class="w"> </span><span class="nf">handler</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
-    <span class="k">return</span> <span class="n">vellox</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+<span class="n">handler</span> <span class="o">=</span> <span class="n">entrypoint</span><span class="p">(</span><span class="n">wrapped_application</span><span class="p">,</span> <span class="n">lifespan</span><span class="o">=</span><span class="s2">"off"</span><span class="p">)</span>
 </code></pre></div>
 
 
