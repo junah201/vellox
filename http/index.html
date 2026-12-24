@@ -393,30 +393,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#configuring-binary-responses" class="md-nav__link">
+  <a href="#response-bodies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuring binary responses
+        Response bodies
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Configuring binary responses">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compression" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Compression
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -613,30 +596,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#configuring-binary-responses" class="md-nav__link">
+  <a href="#response-bodies" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuring binary responses
+        Response bodies
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Configuring binary responses">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compression" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Compression
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -724,10 +690,8 @@
 
 
 <h1 id="http">HTTP</h1>
-<h2 id="configuring-binary-responses">Configuring binary responses</h2>
-<p>Binary responses are determined using the <code>Content-Type</code> and <code>Content-Encoding</code> headers from the event request and a list of text MIME types.</p>
-<h3 id="compression">Compression</h3>
-<p>If the <code>Content-Encoding</code> header is set to <code>gzip</code> or <code>br</code>, then a binary response will be returned regardless of MIME type.</p>
+<h2 id="response-bodies">Response bodies</h2>
+<p>Response bodies are passed to Flask as the bytes the application sent, whatever their <code>Content-Type</code> or <code>Content-Encoding</code>. Binary and compressed responses need no configuration.</p>
 <h2 id="header-encoding">Header encoding</h2>
 <p>Header names and values pass between the WSGI server and the ASGI application as the same bytes. Following PEP 3333, vellox encodes request header strings as latin-1 to build the ASGI scope, and decodes response header bytes as latin-1 before handing them to Flask, so bytes outside ASCII are neither changed nor rejected.</p>
 <p>On GCP, the Google Front End drops response headers whose values contain bytes above <code>0x7F</code>, so such headers do not reach the client even though the response itself is sent. Keep response header values ASCII, for example by percent-encoding them, if clients need to read them.</p>

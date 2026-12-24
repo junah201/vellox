@@ -640,12 +640,12 @@
     <span class="n">lifespan</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
     <span class="n">base_path</span><span class="o">=</span><span class="s2">"/"</span><span class="p">,</span>
     <span class="n">custom_handlers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-    <span class="n">text_mime_types</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">exclude_headers</span><span class="o">=</span><span class="kc">None</span>
 <span class="p">)</span>
 </code></pre></div>
 
 <p>All arguments are optional.</p>
+<p><strong>Deprecated:</strong> <code>text_mime_types</code> has no effect on responses and will be removed in a future release. Passing it emits a <code>DeprecationWarning</code>.</p>
 <h2 id="configuring-an-adapter-instance">Configuring an adapter instance</h2>
 <div class="autodoc">
 <div class="autodoc-signature"><em>class </em><code>vellox.adapter.<strong>Vellox</strong></code><span class="autodoc-punctuation">(</span><em class="autodoc-param">app</em><span class="autodoc-punctuation">, </span><em class="autodoc-param">lifespan='auto'</em><span class="autodoc-punctuation">, </span><em class="autodoc-param">base_path='/'</em><span class="autodoc-punctuation">, </span><em class="autodoc-param">custom_handlers=None</em><span class="autodoc-punctuation">, </span><em class="autodoc-param">text_mime_types=None</em><span class="autodoc-punctuation">, </span><em class="autodoc-param">exclude_headers=None</em><span class="autodoc-punctuation">)</span></div>
