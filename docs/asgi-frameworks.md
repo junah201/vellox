@@ -13,7 +13,7 @@ Let's invent an API for a non-existent microframework to demonstrate things furt
 ```python
 import vellox.adapter
 import framework
-from vellox import Vellox
+from vellox import entrypoint
 
 app = framework.applications.Application()
 
@@ -23,10 +23,7 @@ def endpoint(request: framework.requests.Request) -> dict:
     return {"hi": "there"}
 
 
-vellox = Vellox(app)
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app)
 ```
 
 None of the framework details are important here. The routing decorator, request parameter, and return value of the endpoint method could be anything. The `app` instance will be a valid `app` parameter for Vellox so long as the framework exposes an ASGI-compatible interface:
@@ -57,7 +54,7 @@ Define an application:
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Route
-from vellox import Vellox
+from vellox import entrypoint
 
 
 async def homepage(request):
@@ -73,10 +70,7 @@ app = Starlette(debug=True, routes=routes)
 Then wrap it using Vellox:
 
 ```python
-vellox = Vellox(app)
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app)
 ```
 
 ### FastAPI
@@ -85,7 +79,7 @@ def handler(request):
 
 ```python
 from fastapi import FastAPI
-from vellox import Vellox
+from vellox import entrypoint
 
 app = FastAPI()
 
@@ -99,10 +93,7 @@ def read_root():
 def read_item(item_id: int, q: str = None):
     return {"item_id": item_id, "q": q}
 
-vellox = Vellox(app)
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app)
 ```
 
 ### Responder
@@ -110,7 +101,7 @@ def handler(request):
 [Responder](https://responder.readthedocs.io/en/latest) is a familiar HTTP Service Framework for Python, powered by Starlette. The `static_dir` and `templates_dir` parameters must be set to none to disable Responder's automatic directory creation behaviour because [GCP Cloud Functions](https://cloud.google.com/functions) is a read-only file system - see the [limitations](https://vellox.junah.dev/asgi-frameworks/#limitations) section for more details.
 
 ```python
-from vellox import Vellox
+from vellox import entrypoint
 import responder
 
 app = responder.API(static_dir=None, templates_dir=None)
@@ -121,10 +112,7 @@ async def greet_world(req, resp, *, greeting):
     resp.text = f"{greeting}, world!"
 
 
-vellox = Vellox(app)
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app)
 ```
 
 The adapter usage for both FastAPI and Responder is the same as Starlette. However, this may be expected because they are built on Starlette - what about other frameworks?
@@ -135,7 +123,7 @@ The adapter usage for both FastAPI and Responder is the same as Starlette. Howev
 
 ```python
 from quart import Quart
-from vellox import Vellox
+from vellox import entrypoint
 
 app = Quart(__name__)
 
@@ -144,10 +132,7 @@ app = Quart(__name__)
 async def hello():
     return "hello world!"
 
-vellox = Vellox(app)
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app)
 ```
 
 ### Sanic
@@ -157,7 +142,7 @@ def handler(request):
 ```python
 from sanic import Sanic
 from sanic.response import json
-from vellox import Vellox
+from vellox import entrypoint
 
 app = Sanic()
 
@@ -167,10 +152,7 @@ async def test(request):
     return json({"hello": "world"})
 
 
-vellox = Vellox(app)
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(app)
 ```
 
 ### Django
@@ -182,17 +164,14 @@ It started introducing ASGI support in version [3.0](https://docs.djangoproject.
 ```python
 # asgi.py
 import os
-from vellox import Vellox
+from vellox import entrypoint
 from django.core.asgi import get_asgi_application
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "app.settings")
 
 application = get_asgi_application()
 
-vellox = Vellox(app, lifespan="off")
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(application, lifespan="off")
 ```
 
 This example looks a bit different than the others because it is based on Django's standard project configuration, but the ASGI behaviour is the same.
@@ -210,7 +189,7 @@ import os
 import django
 from channels.routing import get_default_application
 from asgiref.compatibility import guarantee_single_callable
-from vellox import Vellox
+from vellox import entrypoint
 
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "project.settings")
@@ -219,8 +198,5 @@ application = get_default_application()
 
 wrapped_application = guarantee_single_callable(application)
 
-vellox = Vellox(wrapped_application, lifespan="off")
-
-def handler(request):
-    return vellox(request)
+handler = entrypoint(wrapped_application, lifespan="off")
 ```
