@@ -4,6 +4,7 @@ import asyncio
 import enum
 import logging
 from types import TracebackType
+from typing import Any
 
 from vellox.event_loop import get_event_loop
 from vellox.exceptions import LifespanFailure, LifespanUnsupported, UnexpectedMessage
@@ -44,6 +45,7 @@ class LifespanCycle:
     and `off`. Default is `auto`.
     * **state** - An enumerated `LifespanCycleState` type that indicates the state of
     the ASGI connection.
+    * **app_state** - The application-owned state shared from lifespan startup.
     * **exception** - An exception raised while handling the ASGI event. This may or
     may not be raised depending on the state.
     * **app_queue** - An asyncio queue (FIFO) containing messages to be received by the
@@ -58,6 +60,7 @@ class LifespanCycle:
         self.app = app
         self.lifespan = lifespan
         self.state: LifespanCycleState = LifespanCycleState.CONNECTING
+        self.app_state: dict[str, Any] = {}
         self.exception: BaseException | None = None
         self.loop = get_event_loop()
         self.app_queue: asyncio.Queue[Message] = asyncio.Queue()
@@ -83,7 +86,11 @@ class LifespanCycle:
         """Calls the application with the `lifespan` connection scope."""
         try:
             await self.app(
-                {"type": "lifespan", "asgi": {"spec_version": "2.0", "version": "3.0"}},
+                {
+                    "type": "lifespan",
+                    "asgi": {"spec_version": "2.0", "version": "3.0"},
+                    "state": self.app_state,
+                },
                 self.receive,
                 self.send,
             )

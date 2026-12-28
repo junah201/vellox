@@ -2,7 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from starlette.applications import Starlette
 from starlette.routing import Route
@@ -39,6 +39,8 @@ def test_lifespan_with_asgi_app(mock_flask_request, lifespan):
                     return
 
         if scope["type"] == "http":
+            if lifespan == "off":
+                assert "state" not in scope
             await send(
                 {
                     "type": "http.response.start",
@@ -100,6 +102,39 @@ def test_lifespan_with_fastapi(mock_flask_request, lifespan):
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/json"
     assert response.json == {"Hello": "Test"}
+
+
+@pytest.mark.parametrize("lifespan", ["auto", "on"])
+@pytest.mark.parametrize("mock_flask_request", [{"path": "/"}], indirect=True)
+def test_fastapi_lifespan_state(mock_flask_request, lifespan):
+    lifespan_states = []
+
+    @asynccontextmanager
+    async def lifespan_context(app):
+        yield {"shared": []}
+
+    app = FastAPI(lifespan=lifespan_context)
+
+    @app.get("/")
+    async def root(request: Request):
+        assert not hasattr(request.state, "request_only")
+        request.state.request_only = True
+        request.state.shared.append("request")
+        return {"shared": request.state.shared}
+
+    async def capture_lifespan_state(scope, receive, send):
+        await app(scope, receive, send)
+        if scope["type"] == "lifespan":
+            lifespan_states.append(scope["state"])
+
+    handler = Vellox(capture_lifespan_state, lifespan=lifespan)
+    for _ in range(2):
+        response = handler(mock_flask_request)
+        assert response.status_code == 200
+        assert response.json == {"shared": ["request"]}
+
+    assert lifespan_states == [{"shared": ["request"]}, {"shared": ["request"]}]
+    assert lifespan_states[0] is not lifespan_states[1]
 
 
 @pytest.mark.parametrize(
@@ -190,14 +225,15 @@ def test_lifespan_error(mock_flask_request, lifespan, caplog) -> None:
     [{"method": "GET", "path": "/"}],
     indirect=True,
 )
-def test_lifespan_startup_failed(mock_flask_request):
+@pytest.mark.parametrize("lifespan", ["auto", "on"])
+def test_lifespan_startup_failed(mock_flask_request, lifespan):
     async def app(scope, receive, send):
-        if scope["type"] == "lifespan":
-            await receive()
-            await send({"type": "lifespan.startup.failed", "message": "startup failed"})
+        assert scope["type"] == "lifespan"
+        await receive()
+        await send({"type": "lifespan.startup.failed", "message": "startup failed"})
 
-    handler = Vellox(app, lifespan="on")
-    with pytest.raises(LifespanFailure):
+    handler = Vellox(app, lifespan=lifespan)
+    with pytest.raises(LifespanFailure, match="startup failed"):
         handler(mock_flask_request)
 
 

@@ -90,11 +90,15 @@ class Vellox:
     def __call__(self, request: flask.Request) -> flask.Response:
         handler = self.infer(request)
         with ExitStack() as stack:
+            lifespan_cycle = None
             if self.lifespan in ("auto", "on"):
                 lifespan_cycle = LifespanCycle(self.app, self.lifespan)
                 stack.enter_context(lifespan_cycle)
 
-            http_cycle = HTTPCycle(handler.scope, handler.body)
+            scope = handler.scope
+            if lifespan_cycle is not None:
+                scope["state"] = lifespan_cycle.app_state.copy()
+            http_cycle = HTTPCycle(scope, handler.body)
             http_response = http_cycle(self.app)
 
             return handler(http_response)
