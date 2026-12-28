@@ -46,6 +46,14 @@ Lifespan support is automatically determined unless explicitly turned on or off.
 
 Defaults to `auto`.
 
+## Lifespan state
+
+With `auto` or `on`, the lifespan handler can populate `scope["state"]` during
+startup. Vellox passes a shallow copy to the HTTP request. Top-level changes in
+the request stay local to that request, while objects stored in the dictionary
+are shared with its lifespan handler. Vellox runs a new lifespan cycle for each
+request. With `off`, Vellox does not add lifespan state to the request scope.
+
 ## State machine
 
 The `LifespanCycle` is a state machine that handles ASGI `lifespan` events intended to run before and after HTTP requests are handled.
